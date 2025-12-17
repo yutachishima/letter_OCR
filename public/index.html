@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5年後の自分への手紙 | Letter to Future Me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600&family=Zen+Maru+Gothic:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Serif JP', serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      color: white;
+    }
+
+    header h1 {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .upload-area {
+      border: 3px dashed #ddd;
+      border-radius: 15px;
+      padding: 60px 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: #fafafa;
+    }
+
+    .upload-area:hover {
+      border-color: #667eea;
+      background: #f0f4ff;
+    }
+
+    .upload-area.dragover {
+      border-color: #667eea;
+      background: #e8edff;
+      transform: scale(1.02);
+    }
+
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 20px;
+    }
+
+    .upload-area h3 {
+      font-size: 1.3rem;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .upload-area p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    .preview-container {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .preview-container.show {
+      display: block;
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 400px;
+      border-radius: 10px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.1rem;
+      font-family: inherit;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    .result-section {
+      display: none;
+    }
+
+    .result-section.show {
+      display: block;
+    }
+
+    .letter-box {
+      background: linear-gradient(to bottom, #fffef0, #fff8e1);
+      border: 1px solid #e0d6b8;
+      border-radius: 5px;
+      padding: 30px;
+      margin-bottom: 30px;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .letter-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 30px;
+      right: 30px;
+      height: 30px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 29px,
+        #e0d6b8 29px,
+        #e0d6b8 30px
+      );
+    }
+
+    .letter-box h3 {
+      font-family: 'Noto Serif JP', serif;
+      color: #5a4a3a;
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .letter-content {
+      font-family: 'Noto Serif JP', serif;
+      color: #4a4a4a;
+      line-height: 2;
+      white-space: pre-wrap;
+      font-size: 1rem;
+    }
+
+    .future-reply {
+      background: linear-gradient(to bottom, #f0f8ff, #e6f2ff);
+      border: 1px solid #b8d4e0;
+    }
+
+    .future-reply::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 29px,
+        #b8d4e0 29px,
+        #b8d4e0 30px
+      );
+    }
+
+    .future-reply h3 {
+      color: #3a5a6a;
+    }
+
+    .emoji {
+      font-size: 1.5rem;
+    }
+
+    .reset-btn {
+      background: #f5f5f5;
+      color: #666;
+      border: 2px solid #ddd;
+    }
+
+    .reset-btn:hover {
+      background: #eee;
+      box-shadow: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.8rem;
+      }
+
+      .card {
+        padding: 25px;
+      }
+
+      .upload-area {
+        padding: 40px 20px;
+      }
+
+      .upload-icon {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>5年後の自分への手紙</h1>
+      <p>手紙の画像をアップロードすると、未来の自分から返信が届きます</p>
+    </header>
+
+    <div class="card">
+      <!-- アップロードエリア -->
+      <div class="upload-section" id="uploadSection">
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📮</div>
+          <h3>手紙の画像をアップロード</h3>
+          <p>クリックして選択、またはドラッグ＆ドロップ</p>
+          <p style="margin-top: 10px; font-size: 0.85rem; color: #999;">対応形式: JPEG, PNG, GIF, WEBP（最大10MB）</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*">
+
+        <div class="preview-container" id="previewContainer">
+          <h3 style="margin-bottom: 15px; color: #333;">📄 アップロードした手紙</h3>
+          <img id="previewImage" class="preview-image" alt="プレビュー">
+          <br>
+          <button class="btn" id="submitBtn">
+            <span>✨</span>
+            <span>5年後の自分に届ける</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ローディング -->
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>手紙を読み取り、5年後の自分からの返信を作成中...</p>
+        <p style="font-size: 0.9rem; color: #999; margin-top: 10px;">しばらくお待ちください</p>
+      </div>
+
+      <!-- 結果表示 -->
+      <div class="result-section" id="resultSection">
+        <div class="letter-box">
+          <h3><span class="emoji">📝</span> 読み取った手紙の内容</h3>
+          <div class="letter-content" id="letterContent"></div>
+        </div>
+
+        <div class="letter-box future-reply">
+          <h3><span class="emoji">💌</span> 5年後の自分からの返信</h3>
+          <div class="letter-content" id="futureReply"></div>
+        </div>
+
+        <div style="text-align: center;">
+          <button class="btn reset-btn" id="resetBtn">
+            <span>🔄</span>
+            <span>もう一度試す</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Powered by OpenAI GPT-4 Vision</p>
+    </footer>
+  </div>
+
+  <script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadSection = document.getElementById('uploadSection');
+    const loading = document.getElementById('loading');
+    const resultSection = document.getElementById('resultSection');
+    const letterContent = document.getElementById('letterContent');
+    const futureReply = document.getElementById('futureReply');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let selectedFile = null;
+
+    // クリックでファイル選択
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    // ドラッグ＆ドロップ
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFile(files[0]);
+      }
+    });
+
+    // ファイル選択
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    // ファイル処理
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('画像ファイルを選択してください');
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert('ファイルサイズは10MB以下にしてください');
+        return;
+      }
+
+      selectedFile = file;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        previewContainer.classList.add('show');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 送信
+    submitBtn.addEventListener('click', async () => {
+      if (!selectedFile) {
+        alert('手紙の画像を選択してください');
+        return;
+      }
+
+      uploadSection.style.display = 'none';
+      loading.classList.add('show');
+
+      const formData = new FormData();
+      formData.append('letter', selectedFile);
+
+      try {
+        const response = await fetch('/api/process-letter', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          letterContent.textContent = data.letterContent;
+          futureReply.textContent = data.futureReply;
+          loading.classList.remove('show');
+          resultSection.classList.add('show');
+        } else {
+          throw new Error(data.error || '処理に失敗しました');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('エラーが発生しました: ' + error.message);
+        loading.classList.remove('show');
+        uploadSection.style.display = 'block';
+      }
+    });
+
+    // リセット
+    resetBtn.addEventListener('click', () => {
+      selectedFile = null;
+      fileInput.value = '';
+      previewContainer.classList.remove('show');
+      resultSection.classList.remove('show');
+      uploadSection.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
